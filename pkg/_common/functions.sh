@@ -96,6 +96,7 @@ get_resource_name()
 		tokenizers) name=llama.cpp ;;
 		transformers) name=llama.cpp ;;
 		ungoogled-chromium) name=chromium ;;
+		wesnoth-[1-9].[0-9]*) name=wesnoth ;;
 		wxwidgets[3-9].*) name=wxwidgets ;;
 
 		firefox)
