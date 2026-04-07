@@ -11,11 +11,9 @@ Date:   Fri Feb 20 02:37:50 2026 -0500
     when nocheck is set, or else debhelper will "helpfully" run the
     test suite for us.
 
-diff --git a/debian/rules b/debian/rules
-index 7b53ffde..eb847e94 100755
 --- a/debian/rules
 +++ b/debian/rules
-@@ -34,6 +34,12 @@ ifneq (,$(filter $(DEB_HOST_ARCH), i386))
+@@ -23,6 +23,12 @@
  	export DEB_CXXFLAGS_MAINT_APPEND += -ffloat-store
  endif
  
@@ -28,7 +26,7 @@ index 7b53ffde..eb847e94 100755
  CMAKE_FLAGS = \
  	-DCMAKE_BUILD_TYPE="RelWithDebInfo" \
  	-DCMAKE_C_FLAGS="$(CFLAGS)" \
-@@ -68,9 +74,9 @@ execute_after_dh_installdocs:
+@@ -57,9 +63,9 @@
  override_dh_installchangelogs:
  	dh_installchangelogs ChangeLog
  
