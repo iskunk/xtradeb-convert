@@ -85,6 +85,7 @@ get_resource_name()
 		ggml | ggml-cuda) name=llama.cpp ;;
 		huggingface-hub) name=llama.cpp ;;
 		libfilezilla) name=filezilla ;;
+		librewolf) name=firefox ;;
 		llvm-toolchain-*) name=llvm-toolchain ;;
 		python-mistral-common) name=llama.cpp ;;
 		pytorch | pytorch-vision) name=llama.cpp ;;
@@ -98,6 +99,7 @@ get_resource_name()
 		ungoogled-chromium) name=chromium ;;
 		wesnoth-[1-9].[0-9]*) name=wesnoth ;;
 		wxwidgets[3-9].*) name=wxwidgets ;;
+		zen-browser) name=firefox ;;
 
 		firefox)
 		case "${deb_version:-}" in
