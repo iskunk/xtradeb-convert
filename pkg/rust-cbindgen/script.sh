@@ -34,7 +34,11 @@ END
 
 cp $base_dir/pkg/_common/xtradeb-vendor.mk $debian/
 
-sed -i '/^Maintainer:/ i XS-XtraDeb-Vendor-Source-Depends: dh-cargo' \
+sed -i \
+	-e '/^X-Cargo-Crate-Version:/ {' \
+	-e '  a XS-XtraDeb-Vendor-Source-Depends: dh-cargo' \
+	-e '  a #@XS-Vendored-Sources-Rust@' \
+	-e '}' \
 	$debian/control
 
 ##
