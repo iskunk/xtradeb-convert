@@ -78,6 +78,7 @@ get_resource_name()
 		python-mistral-common) name=llama.cpp ;;
 		pytorch-vision) name=llama.cpp ;;
 		qt6-base) name=qt6 ;;
+		rust-czkawka-*) name=rust-czkawka ;;
 		rustc-[1-9].[0-9]*) name=rustc ;;
 		seafile-client) name=seafile ;;
 		simgear) name=flightgear ;;
