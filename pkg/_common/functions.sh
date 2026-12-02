@@ -112,7 +112,7 @@ set_ubuntu_dist()
 		ubuntu_is_lts=false
 		ubuntu_support_end=2099-12-31
 		llvm_version=99
-		rust_version=9.99
+		rust_version=1.90
 		dist_span_all=
 		dist_span_lts=
 		return 0
