@@ -80,6 +80,12 @@ then
 		$debian/build/rules.mk
 fi
 
+cat >> $debian/build/config.mk << END
+
+# XtraDeb: Allow use of unstable Rust features
+export RUSTC_BOOTSTRAP = 1
+END
+
 if ubuntu_dist jammy
 then
 	# Downgrade the required version of Node.js slightly

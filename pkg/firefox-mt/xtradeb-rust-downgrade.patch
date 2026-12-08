@@ -2,36 +2,146 @@ Firefox build: "ERROR: Rust compiler 1.91.1 is too old."
 
 Me: "Nuh uh."
 
+Note: Patch is generated with "quilt refresh -U1"
+
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -157,7 +157,7 @@ exclude = [
- resolver = "2"
- 
+@@ -159,3 +159,3 @@ resolver = "2"
  [workspace.package]
 -rust-version = "1.95.0"
 +rust-version = "1.91.0"
  
- [workspace.dependencies]
- # Shared across multiple UniFFI consumers.
 --- a/python/mozboot/mozboot/util.py
 +++ b/python/mozboot/mozboot/util.py
-@@ -15,7 +15,7 @@ from mach.site import PythonVirtualenv
- from mach.util import get_state_dir
- 
+@@ -17,3 +17,3 @@ from mach.util import get_state_dir
  # Keep in sync with rust-version in top-level Cargo.toml.
 -MINIMUM_RUST_VERSION = "1.95.0"
 +MINIMUM_RUST_VERSION = "1.91.0"
  
+--- a/security/mls/mls_gk/src/lib.rs
++++ b/security/mls/mls_gk/src/lib.rs
+@@ -4,2 +4,4 @@
  
- def is_win_aarch64_host():
++#![feature(slice_as_array)]
++
+ use mls_platform_api::{
 --- a/third_party/rust/happy-eyeballs/Cargo.toml
 +++ b/third_party/rust/happy-eyeballs/Cargo.toml
-@@ -11,7 +11,7 @@
- 
- [package]
+@@ -13,3 +13,3 @@
  edition = "2024"
 -rust-version = "1.95.0"
 +rust-version = "1.91.0"
  name = "happy-eyeballs"
- version = "2.0.0"
- build = false
+--- a/third_party/rust/mtu/Cargo.toml
++++ b/third_party/rust/mtu/Cargo.toml
+@@ -13,3 +13,3 @@
+ edition = "2024"
+-rust-version = "1.95.0"
++rust-version = "1.91.0"
+ name = "mtu"
+--- a/third_party/rust/mtu/src/lib.rs
++++ b/third_party/rust/mtu/src/lib.rs
+@@ -7,2 +7,3 @@
+ #![cfg_attr(all(coverage_nightly, test), feature(coverage_attribute))]
++#![feature(cfg_select)]
+ 
+--- a/third_party/rust/neqo-bin/Cargo.toml
++++ b/third_party/rust/neqo-bin/Cargo.toml
+@@ -13,3 +13,3 @@
+ edition = "2024"
+-rust-version = "1.95.0"
++rust-version = "1.91.0"
+ name = "neqo-bin"
+--- a/third_party/rust/neqo-common/Cargo.toml
++++ b/third_party/rust/neqo-common/Cargo.toml
+@@ -13,3 +13,3 @@
+ edition = "2024"
+-rust-version = "1.95.0"
++rust-version = "1.91.0"
+ name = "neqo-common"
+--- a/third_party/rust/neqo-common/src/lib.rs
++++ b/third_party/rust/neqo-common/src/lib.rs
+@@ -7,2 +7,3 @@
+ #![cfg_attr(coverage_nightly, feature(coverage_attribute))]
++#![feature(slice_as_array)]
+ 
+--- a/third_party/rust/neqo-http3/Cargo.toml
++++ b/third_party/rust/neqo-http3/Cargo.toml
+@@ -13,3 +13,3 @@
+ edition = "2024"
+-rust-version = "1.95.0"
++rust-version = "1.91.0"
+ name = "neqo-http3"
+--- a/third_party/rust/neqo-http3/src/settings.rs
++++ b/third_party/rust/neqo-http3/src/settings.rs
+@@ -310,8 +310,23 @@ impl ZeroRttChecker for HttpZeroRttCheck
+             }
+-            HSettingType::EnableWebTransport => bool::try_from(setting.value)
+-                .is_ok_and(|value| self.settings.webtransport_enabled() || !value),
+-            HSettingType::EnableH3Datagram => bool::try_from(setting.value)
+-                .is_ok_and(|value| self.settings.get_http3_datagram() || !value),
+-            HSettingType::EnableConnect => bool::try_from(setting.value)
+-                .is_ok_and(|value| self.settings.connect_enabled() || !value),
++            HSettingType::EnableWebTransport => {
++                if setting.value > 1 {
++                    return false;
++                }
++                let value = setting.value == 1;
++                self.settings.webtransport_enabled() || !value
++            }
++            HSettingType::EnableH3Datagram => {
++                if setting.value > 1 {
++                    return false;
++                }
++                let value = setting.value == 1;
++                self.settings.get_http3_datagram() || !value
++            }
++            HSettingType::EnableConnect => {
++                if setting.value > 1 {
++                    return false;
++                }
++                let value = setting.value == 1;
++                self.settings.connect_enabled() || !value
++            }
+             HSettingType::MaxHeaderListSize => true,
+--- a/third_party/rust/neqo-qpack/Cargo.toml
++++ b/third_party/rust/neqo-qpack/Cargo.toml
+@@ -13,3 +13,3 @@
+ edition = "2024"
+-rust-version = "1.95.0"
++rust-version = "1.91.0"
+ name = "neqo-qpack"
+--- a/third_party/rust/neqo-transport/Cargo.toml
++++ b/third_party/rust/neqo-transport/Cargo.toml
+@@ -13,3 +13,3 @@
+ edition = "2024"
+-rust-version = "1.95.0"
++rust-version = "1.91.0"
+ name = "neqo-transport"
+--- a/third_party/rust/neqo-transport/src/frame.rs
++++ b/third_party/rust/neqo-transport/src/frame.rs
+@@ -708,4 +708,3 @@ impl<'a> Frame<'a> {
+                 let delay = dv(dec)?;
+-                let ignore_order = bool::try_from(d(dec.decode_uint::<u8>())?)
+-                    .map_err(|_| Error::FrameEncoding)?;
++                let ignore_order = match d(dec.decode_uint::<u8>())? { 0 => false, 1 => true, _ => return Err(Error::FrameEncoding) };
+                 Ok(Self::AckFrequency {
+--- a/third_party/rust/neqo-transport/src/lib.rs
++++ b/third_party/rust/neqo-transport/src/lib.rs
+@@ -7,2 +7,3 @@
+ #![cfg_attr(coverage_nightly, feature(coverage_attribute))]
++#![feature(slice_as_array)]
+ 
+--- a/third_party/rust/neqo-udp/Cargo.toml
++++ b/third_party/rust/neqo-udp/Cargo.toml
+@@ -13,3 +13,3 @@
+ edition = "2024"
+-rust-version = "1.95.0"
++rust-version = "1.91.0"
+ name = "neqo-udp"
+--- a/third_party/rust/neqo-udp/src/lib.rs
++++ b/third_party/rust/neqo-udp/src/lib.rs
+@@ -11,2 +11,3 @@
+ )]
++#![feature(cfg_select)]
+ 
