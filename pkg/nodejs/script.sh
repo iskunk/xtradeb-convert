@@ -10,7 +10,8 @@
 
 xd_convert() {
 
-ubuntu_dist jammy || not_applicable 'this script is needed only for jammy'
+ubuntu_dist jammy VENDOR \
+|| not_applicable 'this script is needed only for jammy'
 
 case "$source_name" in
 	pkg-js-tools)
@@ -45,10 +46,15 @@ case "$source_name" in
 	;;
 
 	nodejs)
+	sed -ri \
+		-e '/^Build-Depends:/ s/(dpkg-dev) \(>= .+\),/\1 (>= 1.21.1),/' \
+		-e '/^Build-Depends:/ a \ xtradeb-build-hack-dummy-nodejs [riscv64] <!noxtradeb>,' \
+		-e 's/^(\s+)pkgconf,/\1pkg-config,/' \
+		$debian/control
 	perl -pi -e 'if(/^exp-relax-check :=/){s/^/#xtradeb#/; $_.="exp-relax-check = -i\n"}' \
 		$debian/rules
 	new_patch xtradeb-nodejs.patch
-	echo 'Fix unavailable uv_available_parallelism() call, and allow test suite failures.' > $changelog_entry_file
+	echo 'Adjust build dependencies, fix unavailable uv_available_parallelism() call, and allow test suite failures.' > $changelog_entry_file
 	;;
 
 	*)
@@ -57,6 +63,16 @@ case "$source_name" in
 esac
 
 } # xd_convert()
+
+################################################################
+
+xd_check() {
+
+include_xtradeb_ppa=deps
+
+default_check "$@"
+
+} # xd_check()
 
 ################################################################
 
