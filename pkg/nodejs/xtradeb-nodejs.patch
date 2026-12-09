@@ -5,6 +5,17 @@ Fix the following error due to jammy's older version of libuv:
    50 |     thread_pool_size = uv_available_parallelism() - 1;
       |                        ^~~~~~~~~~~~~~~~~~~~~~~~
 
+--- a/src/node_os.cc
++++ b/src/node_os.cc
+@@ -381,7 +381,7 @@ static void GetPriority(const FunctionCa
+ }
+ 
+ static void GetAvailableParallelism(const FunctionCallbackInfo<Value>& args) {
+-  unsigned int parallelism = uv_available_parallelism();
++  unsigned int parallelism = (int)sysconf(_SC_NPROCESSORS_ONLN);
+   args.GetReturnValue().Set(parallelism);
+ }
+ 
 --- a/src/node_platform.cc
 +++ b/src/node_platform.cc
 @@ -47,7 +47,7 @@ static void PlatformWorkerThread(void* d
