@@ -55,6 +55,18 @@ common_package_convert()
 			warning 'package for jammy appears to build-depend on pkgconf, use pkg-config instead'
 		fi
 	fi
+
+	if ubuntu_dist VENDOR || [ ! -f $debian/xtradeb-vendor.mk ]
+	then
+		true  # nothing to do here
+	#
+	elif [ -d $debian/../vendor ]
+	then
+		# Integrate the previously-vendored sources
+		(cd $debian/.. && set -x && debian/rules add-vendor-source)
+	else
+		warning 'vendor source is not present'
+	fi
 }
 
 get_resource_name()
@@ -105,7 +117,7 @@ set_ubuntu_dist()
 		ubuntu_is_lts=false
 		ubuntu_support_end=2099-12-31
 		llvm_version=99
-		rust_version=9.99
+		rust_version=1.90
 		dist_span_all=
 		dist_span_lts=
 		return 0
