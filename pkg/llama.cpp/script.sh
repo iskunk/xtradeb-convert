@@ -72,6 +72,9 @@ case "$source_name" in
 	;;
 
 	tokenizers)
+	# Need proper dh-cargo support for vendoring
+	sed -ri 's/^(\s+)dh-sequence-python3,/\1dh-sequence-cargo,\n\0/' \
+		$debian/control
 	# Use version-specific cargo/rustc packages
 	sed -ri 's/^(\s+)(cargo|rustc)(,|$)/\1\2-'"$rust_version"'\3/' \
 		$debian/control
