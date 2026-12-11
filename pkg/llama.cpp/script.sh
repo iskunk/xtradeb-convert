@@ -15,6 +15,9 @@
 # https://packages.debian.org/source/sid/python-mistral-common
 # https://packages.ubuntu.com/source/python-mistral-common
 #
+# https://packages.debian.org/source/sid/pytorch
+# https://packages.ubuntu.com/source/pytorch
+#
 # https://packages.debian.org/source/sid/pytorch-vision
 # https://packages.ubuntu.com/source/pytorch-vision
 #
@@ -27,6 +30,7 @@
 # Source package dependencies:
 #   llama.cpp: ggml python-mistral-common transformers
 #   ggml-cuda: ggml
+#   pytorch-vision: pytorch
 #   transformers: huggingface-hub pytorch-vision tokenizers
 #   tokenizers: huggingface-hub
 #

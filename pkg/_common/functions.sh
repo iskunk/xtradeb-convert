@@ -88,7 +88,7 @@ get_resource_name()
 		librewolf) name=firefox ;;
 		llvm-toolchain-*) name=llvm-toolchain ;;
 		python-mistral-common) name=llama.cpp ;;
-		pytorch-vision) name=llama.cpp ;;
+		pytorch | pytorch-vision) name=llama.cpp ;;
 		qt6-base) name=qt6 ;;
 		rust-czkawka-*) name=rust-czkawka ;;
 		rustc-[1-9].[0-9]*) name=rustc ;;
