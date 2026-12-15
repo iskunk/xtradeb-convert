@@ -9,7 +9,7 @@ shift
 
 chdist_data=${XDG_CACHE_HOME:-$HOME/.cache}/xtradeb/caninst
 
-test -n "$UBUNTU_APT_URL"  || UBUNTU_APT_URL=https://mirrors.wikimedia.org/ubuntu
+test -n "$UBUNTU_APT_URL"  || UBUNTU_APT_URL=https://mirror.us.leaseweb.net/ubuntu
 test -n "$XTRADEB_APT_URL" || XTRADEB_APT_URL=https://ppa.launchpadcontent.net/xtradeb/@PPA@/ubuntu
 
 dist_release=$release
@@ -67,7 +67,7 @@ case "$release" in
 	xtradeb-*)
 	IFS=- read x xtradeb_ppa dist_release destin_release <<<$release
 	case "$xtradeb_ppa" in
-		apps|deps|play|test) ;;
+		aiml|apps|deps|play|test) ;;
 		*) echo "error: invalid XtraDeb PPA \"$xtradeb_ppa\""; exit 1 ;;
 	esac
 	;;
@@ -82,7 +82,7 @@ usage: $0 RELEASE PACKAGE ...
        $0 xtradeb-PPA-RELEASE-DESTRELEASE {PACKAGE ... | --all}
 
 (DEST)RELEASE is an Ubuntu release name like "jammy", "noble", etc.
-PPA is "apps", "deps", "play", or "test"
+PPA is "aiml", "apps", "deps", "play", or "test"
 PACKAGE is an existing package name, or a binary .deb file
 
 Environment variables used in first-time initialization:
@@ -130,7 +130,7 @@ then
 		$(test -n "$destin_release" \
 			&& echo "$destin_release" \
 			|| echo "$dist_release") \
-		main universe multiverse
+		main universe restricted multiverse
 
 	# Add the -updates suite, for broader compatibility
 	(cd $chdist_data/$release/etc/apt && \
@@ -176,7 +176,8 @@ fi
 filter_apt_get_output()
 {
 	grep -Ev '^(Conf|Inst) ' \
-	| grep -Ev '^(given|when) is deprecated at '
+	| grep -Ev '^(given|when) is deprecated at ' \
+	| sed 's/but it is not going to be installed\b/.../'
 }
 
 target=${destin_release:+-t $dist_release}
