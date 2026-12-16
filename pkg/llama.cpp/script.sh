@@ -121,7 +121,7 @@ xd_check() {
 
 case "$source_name" in
 	ggml-cuda | llama.cpp | tokenizers | transformers)
-	include_xtradeb_ppa=aiml
+	include_xtradeb_ppa=test	# temporary
 	;;
 esac
 
