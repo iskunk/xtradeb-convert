@@ -1,0 +1,11 @@
+Downgrade the minimum required version of Rust.
+
+Note: Patch is generated with "quilt refresh -U1"
+
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -13,3 +13,3 @@
+ edition = "2024"
+-rust-version = "1.94.1"
++rust-version = "1.91"
+ name = "czkawka_gui"
