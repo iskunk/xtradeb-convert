@@ -81,13 +81,19 @@ get_resource_name()
 		firefox-esr) name=firefox ;;
 		flightgear-data) name=flightgear ;;
 		fzssh) name=filezilla ;;
+		ggml | ggml-cuda) name=llama.cpp ;;
+		huggingface-hub) name=llama.cpp ;;
 		libfilezilla) name=filezilla ;;
 		llvm-toolchain-*) name=llvm-toolchain ;;
+		python-mistral-common) name=llama.cpp ;;
+		pytorch | pytorch-vision) name=llama.cpp ;;
 		qt6-base) name=qt6 ;;
 		rust-czkawka-*) name=rust-czkawka ;;
 		rustc-[1-9].[0-9]*) name=rustc ;;
 		seafile-client) name=seafile ;;
 		simgear) name=flightgear ;;
+		tokenizers) name=llama.cpp ;;
+		transformers) name=llama.cpp ;;
 		ungoogled-chromium) name=chromium ;;
 		wxwidgets[3-9].*) name=wxwidgets ;;
 

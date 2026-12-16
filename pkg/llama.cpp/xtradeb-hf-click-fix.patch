@@ -1,0 +1,55 @@
+Fix the following breakage in hf(1) on noble and resolute, which would
+otherwise require a newer version of python3-click to resolve:
+
+  $ hf download --help
+  Traceback (most recent call last):
+    File "/usr/bin/hf", line 33, in <module>
+      sys.exit(load_entry_point('huggingface-hub==1.23.0', 'console_scripts', 'hf')())
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    File "/usr/lib/python3/dist-packages/huggingface_hub/cli/hf.py", line 128, in main
+      app()
+      ~~~^^
+    File "/usr/lib/python3/dist-packages/click/core.py", line 1161, in __call__
+      return self.main(*args, **kwargs)
+             ~~~~~~~~~^^^^^^^^^^^^^^^^^
+    [...]
+    File "/usr/lib/python3/dist-packages/click/core.py", line 1284, in collect_usage_pieces
+      rv.extend(param.get_usage_pieces(ctx))
+                ~~~~~~~~~~~~~~~~~~~~~~^^^^^
+    File "/usr/lib/python3/dist-packages/click/core.py", line 3041, in get_usage_pieces
+      return [self.make_metavar()]
+              ~~~~~~~~~~~~~~~~~^^
+  TypeError: HfArgument.make_metavar() missing 1 required positional argument: 'ctx'
+
+--- a/src/huggingface_hub/cli/_framework.py
++++ b/src/huggingface_hub/cli/_framework.py
+@@ -46,6 +46,11 @@ from typing import Annotated, Any, Liter
+ 
+ import click
+ 
++# XtraDeb: Monkey-patch to work around python3-click bug/incompatibility
++def click_Argument_get_usage_pieces(self, ctx):
++    return [self.make_metavar(ctx)]
++click.Argument.get_usage_pieces = click_Argument_get_usage_pieces
++
+ 
+ def get_command_name(name: str) -> str:
+     """Normalize a Python identifier to a CLI name (``force_download`` -> ``force-download``)."""
+@@ -479,7 +484,7 @@ class HfArgument(click.Argument):
+         var = (self.name or "").upper()
+         if not self.required:
+             var = f"[{var}]"
+-        type_var = self.type.get_metavar(self, ctx=ctx)
++        type_var = self.type.get_metavar(self)
+         if type_var:
+             var += f":{type_var}"
+         if self.nargs != 1:
+@@ -509,7 +514,7 @@ class HfOption(click.Option):
+             if any_slashes:
+                 any_prefix_is_slash = True
+             if not self.is_flag and not self.count:
+-                rv += f" {self.make_metavar(ctx=ctx)}"
++                rv += f" {self.make_metavar()}"
+             return rv
+ 
+         rv = [_write_opts(self.opts)]
