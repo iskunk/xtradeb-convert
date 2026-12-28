@@ -48,6 +48,10 @@ xd_convert() {
 case "$source_name" in
 
 	ggml)
+	# Downgrade libshaderc dependencies
+	sed -ri '/^\s+libshaderc(-dev|1)/ s/2026\.[46]/2026.1/' \
+		$debian/control
+	# Check libggml$N package version
 	grep -q libggml1 $debian/control \
 	&& ! grep -q 'libggml[02]' $debian/control \
 	|| error 'script needs updating'
