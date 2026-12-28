@@ -31,8 +31,8 @@
 #   llama.cpp: ggml python-mistral-common transformers
 #   ggml-cuda: ggml
 #   pytorch-vision: pytorch
-#   transformers: huggingface-hub pytorch-vision tokenizers
 #   tokenizers: huggingface-hub
+#   transformers: huggingface-hub pytorch-vision tokenizers
 #
 
 ################################################################
@@ -113,6 +113,14 @@ END
 
 esac
 
+# Some packages have build dependencies in the "aiml" PPA
+# (this subset is repeated in the xd_check() function below)
+case "$source_name" in
+	ggml-cuda | llama.cpp | pytorch-vision | tokenizers | transformers)
+	test_build_depends=ppa:xtradeb/aiml
+	;;
+esac
+
 } # xd_convert()
 
 ################################################################
@@ -120,7 +128,7 @@ esac
 xd_check() {
 
 case "$source_name" in
-	ggml-cuda | llama.cpp | tokenizers | transformers)
+	ggml-cuda | llama.cpp | pytorch-vision | tokenizers | transformers)
 	include_xtradeb_ppa=aiml
 	;;
 esac
