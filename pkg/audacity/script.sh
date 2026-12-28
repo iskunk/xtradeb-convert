@@ -8,41 +8,31 @@
 
 xd_convert() {
 
-ubuntu_dist jammy VENDOR || not_applicable
+# Needs Qt6
+! ubuntu_dist jammy || not_supported
 
-################################################################
-##
-## Modifications to allow building on Ubuntu jammy
-##
-################################################################
-
-if ubuntu_dist jammy
+if ubuntu_dist noble resolute
 then
-	# Bump down this dependency version slightly
-	sed -ri '/^\s+libmp3lame-dev/ s/3.100-5/3.100-3/' \
+	# Downgrade the required debhelper a bit
+	sed -ri 's/^(\s+debhelper-compat) \(= 14\),/\1 (= 13),/' \
 		$debian/control
+fi
 
+if ubuntu_dist noble
+then
 	# Not available
-	sed -ri \
-		-e '/^\s+libsbsms-dev[ ,]/d' \
-		-e '/^\s+libvst3sdk-dev,/d' \
+	sed -ri '/^\s+libvst3sdk-dev,/ d' \
 		$debian/control
-
-	# Don't go looking for libsbsms
-	perl -pi \
-		-e '/-Daudacity_use_ffmpeg=/' \
-		-e 'and $_ .= "\t  -Daudacity_use_sbsms=off \\\n";' \
-		$debian/rules
-
-	# Use the static config of wxWidgets
-	sed -ri 's/(gtk3-unicode)-3/\1-static-3/' $debian/rules
 fi
 
 ##
 ## Patch series modifications
 ##
 
-new_patch XtraDeb-defuse-wxwidgets-lib-check.patch
+if ubuntu_dist noble
+then
+	new_patch 2001_xtradeb_qt6-downgrade.patch
+fi
 
 } # xd_convert()
 
